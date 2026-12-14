@@ -7,46 +7,11 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy import ndimage
 
+from mnist_digit.preprocess import preprocess_canvas
 
 MODEL_PATH = Path(__file__).with_name("mnist_ensemble.keras")
 PREPROCESS_PATH = Path(__file__).with_name("preprocess.json")
-
-
-def preprocess_canvas(rgba, mean, std):
-    """Turn a drawn canvas (HxWx4 uint8, white on black) into MNIST-style model input.
-
-    Returns (model_input (1,28,28,1) float32, preview 28x28 uint8), or (None, None)
-    when the canvas is effectively empty.
-    """
-    rgba = np.asarray(rgba)
-    gray = rgba[..., :3].max(axis=-1).astype(np.float32)
-    if gray.max() < 10 or int((gray > 50).sum()) < 20:
-        return None, None
-
-    rows, cols = np.where(gray > 50)
-    crop = gray[rows.min() : rows.max() + 1, cols.min() : cols.max() + 1]
-    h, w = crop.shape
-    scale = 20.0 / max(h, w)
-    new_h = max(1, int(round(h * scale)))
-    new_w = max(1, int(round(w * scale)))
-    small = Image.fromarray(np.clip(crop, 0, 255).astype(np.uint8)).resize(
-        (new_w, new_h), Image.LANCZOS
-    )
-
-    canvas = np.zeros((28, 28), dtype=np.float32)
-    top = (28 - new_h) // 2
-    left = (28 - new_w) // 2
-    canvas[top : top + new_h, left : left + new_w] = np.asarray(small, dtype=np.float32)
-
-    cy, cx = ndimage.center_of_mass(canvas)
-    shift = (int(round(14 - cy)), int(round(14 - cx)))
-    canvas = ndimage.shift(canvas, shift, order=1, cval=0)
-
-    preview = np.clip(canvas, 0, 255).astype(np.uint8)
-    x = (preview.astype(np.float32) / 255.0 - mean) / (std + 1e-7)
-    return x.reshape(1, 28, 28, 1).astype(np.float32), preview
 
 
 BRUSH_SIZE = 27  # scaled with the 420 px canvas so strokes match MNIST thickness after resizing
@@ -193,14 +158,14 @@ def main():
               <p>The app is ready, but the trained model files have not been created yet.</p>
               <ol>
                 <li>Open a terminal in this project folder.</li>
-                <li>Activate your environment: <code>conda activate mnist-sub10</code></li>
+                <li>Install the dependencies: <code>pip install -r requirements-dev.txt</code></li>
                 <li>Train the ensemble once, then refresh this page.</li>
               </ol>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        st.code("python sub10.py ensemble runs/", language="bash")
+        st.code("bash scripts/train_all.sh   # then: python -m mnist_digit.ensemble runs/", language="bash")
         st.caption(
             "This creates mnist_ensemble.keras and preprocess.json next to app.py."
         )

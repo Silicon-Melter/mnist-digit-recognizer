@@ -1,0 +1,24 @@
+[project]
+name = "mnist-digit"
+version = "1.0.0"
+description = "Draw a digit, a CNN ensemble predicts it: training, ensembling, evaluation and app"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["mnist_digit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E402", "E741", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"app.py" = ["E501"]  # inline CSS/HTML strings
