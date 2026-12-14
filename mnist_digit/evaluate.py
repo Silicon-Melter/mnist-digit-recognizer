@@ -95,7 +95,8 @@ def plot_confusion(cm: np.ndarray, path: Path) -> None:
     for i in range(10):
         for j in range(10):
             if i != j and cm[i, j]:
-                ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=9)
+                dark = cm[i, j] > np.nanmax(off) / 2
+                ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=9, color="white" if dark else "black")
             elif i == j:
                 ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=7, color="#94a3b8")
     ax.set(xticks=range(10), yticks=range(10), xlabel="predicted", ylabel="true",
@@ -108,17 +109,17 @@ def plot_confusion(cm: np.ndarray, path: Path) -> None:
 def plot_reliability(table, path: Path) -> None:
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(5, 5))
+    fig, ax = plt.subplots(figsize=(5, 5.6))
     ax.plot([0, 1], [0, 1], "--", color="#94a3b8", lw=1, label="perfect calibration")
     if table:
         lo, hi, cnt, acc, conf = map(np.array, zip(*table))
         ax.bar((lo + hi) / 2, acc, width=hi - lo, color="#8b5cf6", alpha=0.75, edgecolor="white",
                label="accuracy per confidence bin")
         ax.plot(conf, acc, "o", color="#31204f", ms=3, label="(mean confidence, accuracy)")
-        for x, a, n in zip((lo + hi) / 2, acc, cnt):
-            ax.text(x, min(a, 0.97) + 0.015, f"n={n}", ha="center", fontsize=6, rotation=90, va="bottom")
-    ax.set(xlim=(0, 1), ylim=(0, 1.1), xlabel="confidence", ylabel="accuracy", title="Reliability diagram")
-    ax.legend(loc="upper left", fontsize=8)
+        for x, n in zip((lo + hi) / 2, cnt):  # sample count at the foot of each bar
+            ax.text(x, 0.02, f"n={n}", ha="center", va="bottom", fontsize=6, rotation=90, color="#31204f")
+    ax.set(xlim=(0, 1), ylim=(0, 1.02), xlabel="confidence", ylabel="accuracy", title="Reliability diagram")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=7, frameon=False)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
