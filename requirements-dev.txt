@@ -1,0 +1,7 @@
+# Training, evaluation and tests (the app itself only needs requirements.txt).
+-r requirements.txt
+scikit-learn>=1.4
+h5py>=3.10
+matplotlib>=3.8
+pytest>=8
+ruff>=0.6
